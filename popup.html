@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Twitch Anti-Spoiler Blur</title>
+  <link rel="stylesheet" href="estilo.css">
+  <style>
+    body { width: 360px; margin: 0; padding: 0 12px 12px; background: #fff; }
+
+    header { display: flex; align-items: center; gap: 8px; padding: 12px 2px 10px; border-bottom: 1px solid var(--borda); margin: 0 -12px 12px; padding-left: 14px; padding-right: 10px; }
+    header .logo { width: 26px; height: 26px; border-radius: 7px; background: var(--roxo); display: grid; place-items: center; }
+    header .logo svg { width: 16px; height: 16px; }
+    header strong { font-size: 15px; flex: 1; }
+    .icone { border: 0; background: none; cursor: pointer; padding: 5px; border-radius: 6px; color: var(--texto-fraco); display: grid; place-items: center; }
+    .icone:hover { background: var(--fundo-cartao); color: var(--texto); }
+    .icone svg { width: 18px; height: 18px; }
+
+    /* Cartão grande de ligar/desligar, no estilo dos "tiles" */
+    .tile {
+      display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box;
+      padding: 14px; border: 1.5px solid var(--borda); border-radius: 12px; background: #fff;
+      cursor: pointer; text-align: left; font: inherit; color: inherit; transition: background .15s, border-color .15s;
+    }
+    .tile:hover { border-color: var(--borda-forte); }
+    .tile.ligado { background: var(--roxo-claro); border-color: #c9a8ff; }
+    .tile .simbolo { width: 42px; height: 42px; border-radius: 10px; background: var(--fundo-cartao); display: grid; place-items: center; flex: none; }
+    .tile.ligado .simbolo { background: var(--roxo); color: #fff; }
+    .tile .simbolo svg { width: 24px; height: 24px; }
+    .tile .textos { flex: 1; min-width: 0; }
+    .tile .titulo { font-weight: 600; font-size: 15px; }
+    .tile .sub { font-size: 12px; color: var(--texto-fraco); }
+    .tile.desabilitado { cursor: default; opacity: .75; }
+
+    .chave { position: relative; width: 38px; height: 22px; border-radius: 11px; background: #c8c8d0; flex: none; transition: background .15s; }
+    .chave::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px #0003; }
+    .ligado .chave { background: var(--roxo); }
+    .ligado .chave::after { transform: translateX(16px); }
+
+    .linhas { margin-top: 8px; border: 1px solid var(--borda); border-radius: 12px; background: var(--fundo-cartao); }
+    .linha { display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 13px; min-height: 24px; }
+    .linha + .linha { border-top: 1px solid var(--borda); }
+    .linha .rotulo { color: var(--texto-fraco); width: 66px; flex: none; }
+    .linha .valor { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .linha .valor img { width: 16px; height: 22px; border-radius: 2px; object-fit: cover; }
+    .linha .vazio { font-weight: 400; color: var(--texto-fraco); }
+    .botao-mini { border: 1px solid #c9a8ff; background: #fff; color: var(--roxo-escuro); border-radius: 14px; padding: 2px 10px; font: 600 12px system-ui, sans-serif; cursor: pointer; flex: none; }
+    .botao-mini:hover { background: var(--roxo-claro); }
+    .na-lista { color: var(--verde); font-size: 12px; font-weight: 600; flex: none; }
+
+    h2 { font-size: 13px; margin: 16px 0 6px; }
+    .sugestoes { max-height: 200px; }
+    footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--borda); font-size: 12px; color: var(--texto-fraco); }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><path d="M3 3l18 18"/></svg></span>
+    <strong>Anti-Spoiler Blur</strong>
+    <button class="icone" id="abrir-opcoes" title="Abrir configurações em uma aba">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
+    </button>
+  </header>
+
+  <section id="estado-aba"></section>
+
+  <h2>Intensidade do blur</h2>
+  <div class="niveis" id="intensidade"></div>
+
+  <h2>Canais com blur</h2>
+  <div class="campo" id="campo-canais"></div>
+  <div class="rodape">
+    <span id="info-seguidos"></span>
+    <a href="https://www.twitch.tv/directory/following/channels" target="_blank">Atualizar seguidos</a>
+    <button id="limpar-seguidos" type="button">Limpar</button>
+  </div>
+
+  <h2>Categorias com blur</h2>
+  <div class="campo" id="campo-categorias"></div>
+
+  <footer>
+    <span>Atalho: <kbd id="atalho">Alt+Shift+B</kbd></span>
+    <button class="link" id="mudar-atalho" type="button">Alterar atalho</button>
+  </footer>
+
+  <div id="status">Salvo</div>
+
+  <script src="options.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

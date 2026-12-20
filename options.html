@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Twitch Anti-Spoiler Blur — Opções</title>
+  <link rel="stylesheet" href="estilo.css">
+  <style>
+    body { max-width: 600px; margin: 32px auto; padding: 0 16px; }
+  </style>
+</head>
+<body>
+  <h1>Twitch Anti-Spoiler Blur</h1>
+  <p class="dica">O blur liga sozinho quando o canal <em>ou</em> a categoria da live estiver na lista. Clique no ícone da extensão para ligar/desligar na aba atual, ou use <kbd>Alt+Shift+B</kbd>. As alterações são salvas automaticamente.</p>
+
+  <h2>Intensidade do blur</h2>
+  <p class="dica">“Mínimo” é o blur padrão. “Tela preta” esconde o vídeo por completo (o áudio continua).</p>
+  <div class="niveis" id="intensidade"></div>
+
+  <h2>Canais</h2>
+  <p class="dica">Digite para buscar entre os canais que você segue. <kbd>Enter</kbd> adiciona o texto digitado mesmo que não esteja na lista.</p>
+  <div class="campo" id="campo-canais"></div>
+  <div class="rodape">
+    <span id="info-seguidos"></span>
+    <a href="https://www.twitch.tv/directory/following/channels" target="_blank">Atualizar lista de seguidos</a>
+    <button id="limpar-seguidos" type="button">Limpar lista</button>
+  </div>
+
+  <h2>Categorias de jogo</h2>
+  <p class="dica">Digite para buscar categorias na Twitch.</p>
+  <div class="campo" id="campo-categorias"></div>
+
+  <div id="status">Salvo</div>
+
+  <script src="options.js"></script>
+</body>
+</html>
